@@ -4,7 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { reviewWithCodex } from '../../../src/core/review/adapters/codex.js';
 import { reviewWithClaude } from '../../../src/core/review/adapters/claude.js';
-import { reviewWithGrok } from '../../../src/core/review/adapters/grok.js';
+import { isSandboxUnavailable, reviewWithGrok } from '../../../src/core/review/adapters/grok.js';
 
 // Real subprocesses stand in for authenticated CLIs; adapters still build arguments,
 // send stdin, read final output, and reject execution/output failures themselves.
@@ -119,5 +119,21 @@ describe('review CLI adapters', () => {
   it('keeps Grok diagnostics when authentication fails', async () => {
     await fake('grok', `console.log(JSON.stringify({type:'error',message:'Not signed in'}));`);
     await expect(reviewWithGrok('review', {}, root, 5000)).rejects.toThrow(/Not signed in/);
+  });
+  it('retries Grok with sandbox off when bubblewrap userns is unavailable', async () => {
+    await fake('grok', `const a=process.argv.slice(2);const sandbox=a[a.indexOf('--sandbox')+1];if(sandbox==='read-only'){console.error('bwrap: No permissions to create a new namespace');process.exit(1);}const report={outcome:'passed',summary:sandbox,findings:[]};console.log(JSON.stringify({structuredOutput:report}));`);
+    await expect(reviewWithGrok('review', {}, root, 5000)).resolves.toEqual({ outcome: 'passed', summary: 'off', findings: [] });
+  });
+  it('does not retry Grok for non-sandbox failures', async () => {
+    let runs = 0;
+    await fake('grok', `const fs=require('fs');const p=process.env.GROK_RUNS||'/tmp/grok-runs';runs=Number(fs.existsSync(p)?fs.readFileSync(p,'utf8'):'0')+1;fs.writeFileSync(p,String(runs));console.error('model exploded');process.exit(1);`);
+    process.env.GROK_RUNS = path.join(root, 'runs');
+    await expect(reviewWithGrok('review', {}, root, 5000)).rejects.toThrow(/model exploded/);
+    expect(await fs.readFile(process.env.GROK_RUNS, 'utf8')).toBe('1');
+    delete process.env.GROK_RUNS;
+  });
+  it('detects sandbox-unavailable errors', () => {
+    expect(isSandboxUnavailable(new Error('bwrap: No permissions to create a new namespace'))).toBe(true);
+    expect(isSandboxUnavailable(new Error('model exploded'))).toBe(false);
   });
 });

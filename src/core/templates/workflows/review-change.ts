@@ -11,7 +11,10 @@ harnesses require review.reviewer configured as codex, claude, or grok. Never su
 self-review when a reviewer is unavailable. Keep the selected --store and explicit
 --implementation-root (when needed) on every review command. Use --base with an
 explicit agreed Git revision, or review.base configuration, for code/verification.
-Do not guess a base branch.
+Do not guess a base branch. When the implementing harness is Cursor (or any agent
+that sandboxes shell by default), run every \`openspec review\` invocation with
+unrestricted host permissions so the reviewer CLI can create its OS sandbox and
+reach the network; do not rely on nested sandboxes.
 
 Before implementation, finish applicable planning artifacts, preserve unresolved
 decisions in <planningHome.root>/openspec/decisions.md, and run:

@@ -14,6 +14,12 @@ Install and authenticate the reviewer CLI separately. OpenSpec does not install
 it, log in, or bypass its permissions. Each review starts a fresh session.
 The reviewer inspects files; the implementing agent fixes findings.
 
+When Cursor (or another agent that sandboxes shell by default) runs
+`openspec review`, give that command unrestricted host permissions so the
+reviewer CLI can create its OS sandbox and use the network. Grok reviews prefer
+`--sandbox read-only` and automatically fall back to `--sandbox off` if
+bubblewrap cannot create a user namespace (for example nested agent sandboxes).
+
 ## Review data
 
 A requested review supplies planning artifacts, the code diff and file manifest,

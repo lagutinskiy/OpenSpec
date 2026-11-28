@@ -4,27 +4,41 @@ import path from 'node:path';
 import { runProcess } from './process.js';
 import type { ReviewerSettings } from '../types.js';
 
-// Headless inspect-only review: read-only sandbox, no plan/subagents/web/memory,
+// Headless inspect-only review: prefer OS read-only sandbox; no plan/subagents/web/memory,
 // dontAsk so permission prompts cannot hang the CLI. Prompt goes through a file
 // because OpenSpec review contexts routinely exceed argv limits.
+// When bubblewrap cannot create a user namespace (nested Cursor/agent sandboxes,
+// locked-down kernels), retry with --sandbox off. Tool allowlist + dontAsk still
+// keep the session inspect-only.
 export async function reviewWithGrok(prompt: string, schema: object, cwd: string, timeoutMs: number, settings: ReviewerSettings = {}): Promise<unknown> {
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'openspec-grok-review-'));
   try {
     const promptFile = path.join(temp, 'prompt.txt');
     await fs.writeFile(promptFile, prompt);
-    const output = await runProcess('grok', [
+    const argsFor = (sandbox: 'read-only' | 'off') => [
       '--prompt-file', promptFile,
       '--json-schema', JSON.stringify(withoutDialect(schema)),
       '--output-format', 'json',
       '--permission-mode', 'dontAsk',
       '--tools', 'Read,Glob,Grep',
-      '--sandbox', 'read-only',
+      '--sandbox', sandbox,
       '--no-plan', '--no-subagents', '--no-memory', '--disable-web-search', '--no-auto-update',
       ...(settings.model ? ['-m', settings.model] : []),
       ...(settings.effort ? ['--effort', settings.effort] : []),
-    ], cwd, '', timeoutMs);
-    return extractReport(output);
+    ];
+    try {
+      return extractReport(await runProcess('grok', argsFor('read-only'), cwd, '', timeoutMs));
+    } catch (error) {
+      if (!isSandboxUnavailable(error)) throw error;
+      return extractReport(await runProcess('grok', argsFor('off'), cwd, '', timeoutMs));
+    }
   } finally { await fs.rm(temp, { recursive: true, force: true }); }
+}
+
+/** True when Grok/bwrap could not start the OS sandbox (nested userns, etc.). */
+export function isSandboxUnavailable(error: unknown): boolean {
+  const text = error instanceof Error ? error.message : String(error);
+  return /bwrap|user namespace|unprivileged_userns|No permissions to create a new namespace|sandbox.*(failed|unavailable|cannot|refused)/i.test(text);
 }
 
 function extractReport(output: string): unknown {
