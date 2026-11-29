@@ -5,7 +5,8 @@ import os from 'node:os';
 import { InitCommand } from '../../src/core/init.js';
 import { UpdateCommand } from '../../src/core/update.js';
 
-const harnesses = ['codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'];
+const harnesses = ['antigravity', 'codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'];
+const sharedAgentsSkills = new Set(['antigravity', 'codex']);
 describe('private harness installation', () => {
   let root: string;
   beforeEach(async () => {
@@ -19,7 +20,7 @@ describe('private harness installation', () => {
   it.each(harnesses)('installs review and verification skills for %s', async harness => {
     await new InitCommand({ tools: harness, force: true }).execute(root);
     expect(await fs.readdir(root)).not.toContain('.github');
-    const skillRoot = path.join(root, harness === 'codex' ? '.agents' : '.' + harness, 'skills');
+    const skillRoot = path.join(root, sharedAgentsSkills.has(harness) ? '.agents' : '.' + harness, 'skills');
     expect(await fs.readFile(path.join(skillRoot, 'openspec-review-change/SKILL.md'), 'utf8')).toContain('Independent review lifecycle');
     expect(await fs.stat(path.join(skillRoot, 'openspec-verify-change/SKILL.md'))).toBeDefined();
   });

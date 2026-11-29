@@ -1,0 +1,24 @@
+{
+  "outcome": "passed",
+  "summary": "The change can be implemented as written and stays within its scope. The proposal, spec, design and tasks agree with each other and with the current code. Checks against the code:\n\n- **Shared skills folder:** `resolveSharedSkillWriters` (src/core/shared-skill-target.ts:103-146) puts skills-native tools first, so Codex keeps `.agents/skills` when Antigravity, which writes its commands through an adapter, is also selected.\n- **Workflows beside Codex skills:** update.ts:1422-1442 already lets an Antigravity install add `.agents/workflows` next to Codex-owned skills.\n- **Skill removal:** in commands-only mode, removal is limited to the tool that writes the skills (init.ts:863, update.ts:453). Antigravity therefore cannot delete Codex's skills.\n- **Migration and cleanup:** the `.agent` migration and the legacy cleanup already exist (migration.ts:62, legacy-cleanup.ts:86).\n- **Review:** `--main-harness antigravity` is accepted once the tool is in `AI_TOOLS` (review/service.ts:15). The reviewer still comes from `review.reviewer`, which matches the spec.\n- **Global skills:** the `~/.agents/skills` mapping fits the existing shared-home entries.\n- **Detection:** `.agents/workflows` is the right signal. The existing shared-folder reconciliation in available-tools.ts handles the `.agents/skills` signal Codex uses.\n\nNo open decisions block implementation.\n\nAccepted notes, not blocking:\n1. README.md:4 also lists the supported harnesses, but task 2.1 does not name it. The implementer should update it with the other docs.\n2. Design decision 1 is vague about where `antigravity` goes in `AI_TOOLS`. The order only affects the interactive list and the assertion in fork-tools.test.ts; shared-skill ownership does not depend on it. Alphabetical by display name, before Claude Code, is the natural choice.\n3. The skills-only scenario only says no new workflow files are created. The existing code (`shouldReconcileCommandFilesForTool`) also removes previously generated workflow files in that mode. This is compatible with the spec, which just doesn't say it.",
+  "findings": [],
+  "version": 1,
+  "stage": "requirements",
+  "reviewer": "claude",
+  "request": {
+    "stage": "requirements",
+    "changeName": "add-antigravity-harness",
+    "planningRoot": "/home/vladimir/Repositories/OpenSpec",
+    "changeRoot": "/home/vladimir/Repositories/OpenSpec/openspec/changes/add-antigravity-harness",
+    "implementationRoot": "/home/vladimir/Repositories/OpenSpec",
+    "mainHarness": "cursor",
+    "reviewer": "claude",
+    "timeoutMs": 600000,
+    "maxRounds": 2,
+    "model": "opus",
+    "effort": "medium"
+  },
+  "snapshotHash": "dbd725982acc18cb2b56e9c4b37dc92fa67648d107522651c8d3aeb45c53d5d2",
+  "createdAt": "2026-11-29T16:32:36.948Z",
+  "round": 1
+}

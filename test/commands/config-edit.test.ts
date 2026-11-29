@@ -90,7 +90,12 @@ describe('config edit', () => {
   });
 
   afterEach(() => {
-    process.env = originalEnv;
+    // Mutate in place. Replacing `process.env` leaves Node's spawn environ
+    // stale, so later tests' EDITOR / XDG values would not reach the child.
+    for (const key of Object.keys(process.env)) {
+      if (!(key in originalEnv)) delete process.env[key];
+    }
+    Object.assign(process.env, originalEnv);
     process.exitCode = originalExitCode;
     fs.rmSync(fixture.tempDir, { recursive: true, force: true });
     consoleErrorSpy.mockRestore();

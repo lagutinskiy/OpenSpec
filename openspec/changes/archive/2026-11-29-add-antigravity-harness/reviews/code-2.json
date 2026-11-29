@@ -1,0 +1,50 @@
+{
+  "outcome": "passed",
+  "summary": "The round-1 findings are resolved, so this change passes. The implementation matches the design: the `AI_TOOLS` entry, the adapter at `.agents/workflows/opsx-<id>.md` (built with path.join and a description frontmatter), adapter registration, the global `~/.agents/skills` mapping, completions, and the doc and AGENTS.md lists of ten harnesses. Tests cover detection (`.agent` and `.agents/workflows` detect Antigravity; bare `.agents` and Codex skills alone do not), Codex and Antigravity sharing `.agents` (Codex keeps the skills tree and Antigravity still gets workflows), the restart surface, and `selectReviewer` with antigravity. The property dry-run test now includes antigravity and is in the passing verification run. No other test file builds `.agent` or `.agents/workflows` layouts, so the detection change is unlikely to affect the suites that were not in the evidence. The current `tasks.md` has every task ticked. The artifact-evidence copy is stale.\n\nAccepted notes:\n- Task 3.3 is ticked, but `npm run check` is not fully green. The implementer reports 9 failures in config-edit and workset that also occur on clean HEAD. That is plausible because those suites don't touch harness paths, but the full-suite output was not attached.\n- The scenario 'Restart hint names Antigravity' promises output that names Antigravity, while the CLI prints the generic 'Restart your IDE to refresh commands.' The fix is to reword the scenario when the capability is synced at archive.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "message": "The full test suite required by task 3.3 had not been run, and the property dry-run test's TOOLS list lacked antigravity.",
+      "evidence": "`test/core/update-dry-run.property.test.ts:27` now includes 'antigravity', and that suite is in the passing verification run (10 files, 166 tests). A search of `test/` for `.agent` or `.agents/workflows` layouts finds them only in update-dry-run.property, registry, available-tools and antigravity-shared-agents, all of which were run. The dispositions entry reports that the only full-check failures are in config-edit and workset and that they reproduce on clean HEAD.",
+      "disposition": "accepted",
+      "reason": "Every suite that builds Antigravity-detecting layouts was verified. The remaining full-suite failures are reported as pre-existing and unrelated to harness paths. The fix for this finding is applied, though the full `npm run check` output was not attached."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "message": "The restart-hint and review main-harness scenarios had no tests.",
+      "evidence": "`test/core/shared-ide-restart.test.ts` now asserts `formatIdeRestart(['antigravity'],'both')` returns 'Restart your IDE to refresh commands.' and checks `resolveIdeRestartSurface` for antigravity. `test/core/review/service.test.ts` asserts `selectReviewer('antigravity','claude')` returns 'claude' and throws when no reviewer is configured. The spec scenario still says the output 'includes guidance to restart Antigravity', but the actual line is generic.",
+      "disposition": "accepted",
+      "reason": "Coverage is added. The generic IDE restart line is the shared contract used for Cursor and other editor-based harnesses, as the dispositions entry explains. The scenario wording should be aligned when the capability is synced at archive."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "message": "The checkboxes in tasks.md did not reflect the implemented state.",
+      "evidence": "In the current `openspec/changes/add-antigravity-harness/tasks.md`, tasks 1.1 through 3.3 are all ticked.",
+      "disposition": "fixed",
+      "reason": "The current file content has all tasks ticked."
+    }
+  ],
+  "version": 1,
+  "stage": "code",
+  "reviewer": "claude",
+  "request": {
+    "stage": "code",
+    "changeName": "add-antigravity-harness",
+    "planningRoot": "/home/vladimir/Repositories/OpenSpec",
+    "changeRoot": "/home/vladimir/Repositories/OpenSpec/openspec/changes/add-antigravity-harness",
+    "implementationRoot": "/home/vladimir/Repositories/OpenSpec",
+    "mainHarness": "cursor",
+    "reviewer": "claude",
+    "base": "a715b439ae60fb1dda9caf5d1dc2252019c283a7",
+    "timeoutMs": 600000,
+    "maxRounds": 3,
+    "model": "opus",
+    "effort": "medium"
+  },
+  "snapshotHash": "0864b75f154a7701b893ccae05942ed9b0435408d0ba8fc8b23a2a02bf1d317b",
+  "createdAt": "2026-11-29T16:50:07.931Z",
+  "round": 2
+}

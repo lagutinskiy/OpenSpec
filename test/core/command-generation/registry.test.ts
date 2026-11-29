@@ -1,9 +1,19 @@
+import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { CommandAdapterRegistry } from '../../../src/core/command-generation/registry.js';
 import { resolveCommandSurfaceCapability } from '../../../src/core/command-surface.js';
 
 describe('command-generation/registry', () => {
   describe('get', () => {
+    it('should return Antigravity adapter for "antigravity"', () => {
+      const adapter = CommandAdapterRegistry.get('antigravity');
+      expect(adapter).toBeDefined();
+      expect(adapter?.toolId).toBe('antigravity');
+      expect(adapter?.getFilePath('propose')).toBe(
+        path.join('.agents', 'workflows', 'opsx-propose.md')
+      );
+    });
+
     it('should return Claude adapter for "claude"', () => {
       const adapter = CommandAdapterRegistry.get('claude');
       expect(adapter).toBeDefined();
@@ -51,10 +61,11 @@ describe('command-generation/registry', () => {
       expect(adapters.length).toBeGreaterThanOrEqual(3); // At least Claude, Cursor, Devin
     });
 
-    it('should include Claude, Cursor, and Devin adapters', () => {
+    it('should include Antigravity, Claude, Cursor, and Devin adapters', () => {
       const adapters = CommandAdapterRegistry.getAll();
       const toolIds = adapters.map((a) => a.toolId);
 
+      expect(toolIds).toContain('antigravity');
       expect(toolIds).toContain('claude');
       expect(toolIds).toContain('cursor');
       expect(toolIds).toContain('devin');
@@ -72,10 +83,14 @@ describe('command-generation/registry', () => {
 
   describe('adapter functionality', () => {
     it('registered adapters should have working getFilePath', () => {
+      const antigravityAdapter = CommandAdapterRegistry.get('antigravity');
       const claudeAdapter = CommandAdapterRegistry.get('claude');
       const cursorAdapter = CommandAdapterRegistry.get('cursor');
       const devinAdapter = CommandAdapterRegistry.get('devin');
 
+      expect(antigravityAdapter?.getFilePath('test')).toBe(
+        path.join('.agents', 'workflows', 'opsx-test.md')
+      );
       expect(claudeAdapter?.getFilePath('test')).toContain('.claude');
       expect(cursorAdapter?.getFilePath('test')).toContain('.cursor');
       expect(devinAdapter?.getFilePath('test')).toContain('.devin');
@@ -86,6 +101,10 @@ describe('command-generation/registry', () => {
     it('resolves Codex as skills-invocable without an adapter', () => {
       expect(resolveCommandSurfaceCapability('codex')).toBe('skills-invocable');
       expect(CommandAdapterRegistry.get('codex')).toBeUndefined();
+    });
+
+    it('resolves Antigravity as adapter-backed', () => {
+      expect(resolveCommandSurfaceCapability('antigravity')).toBe('adapter-backed');
     });
   });
 });

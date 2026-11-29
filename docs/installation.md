@@ -38,14 +38,14 @@ selected harnesses:
 openspec skills install --global
 ```
 
-This installs skills for all nine supported harnesses. To select only some,
+This installs skills for all ten supported harnesses. To select only some,
 pass a comma-separated list:
 
 ```sh
 openspec skills install --global --tools codex,claude
 ```
 
-The shared destination for Codex, Pi, Cursor, Warp, and DSH is
+The shared destination for Antigravity, Codex, Pi, Cursor, Warp, and DSH is
 `~/.agents/skills`. Claude Code uses `~/.claude/skills`; Devin uses
 `~/.config/devin/skills` (Windows: `%APPDATA%\devin\skills`); OpenCode uses
 `~/.config/opencode/skills` (Windows: `%USERPROFILE%\.config\opencode\skills`);
@@ -87,12 +87,15 @@ In each target project:
 openspec init --tools codex,claude
 ```
 
-Choose any comma-separated subset of `codex`, `claude`, `pi`, `cursor`, `devin`,
-`opencode`, `warp`, `dsh`, and `grok`. `--tools all` selects all nine.
+Choose any comma-separated subset of `antigravity`, `codex`, `claude`, `pi`,
+`cursor`, `devin`, `opencode`, `warp`, `dsh`, and `grok`. `--tools all` selects
+all ten.
 
 Skills go into the selected harness directories. Claude Code, Pi, Cursor, Devin,
-and OpenCode also receive commands when the delivery setting includes commands.
-Codex uses `.agents/skills/` and `$openspec-<skill>` invocations.
+OpenCode, and Antigravity also receive commands when the delivery setting
+includes commands. Codex and Antigravity share `.agents/skills/`; Codex uses
+`$openspec-<skill>` invocations, and Antigravity installs workflows under
+`.agents/workflows/`.
 
 ## Refresh project skills
 

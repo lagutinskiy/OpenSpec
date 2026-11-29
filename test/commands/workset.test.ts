@@ -34,6 +34,17 @@ describe('openspec workset (7.1)', () => {
     tempDir = fs.realpathSync.native(
       fs.mkdtempSync(path.join(os.tmpdir(), 'openspec-workset-'))
     );
+    // Isolated bin with only `node`: dirname(execPath) is often /usr/bin and
+    // would expose real `cursor` / `code` binaries to PATH-controlled tests.
+    const nodeBinDir = path.join(tempDir, 'node-bin');
+    fs.mkdirSync(nodeBinDir, { recursive: true });
+    const nodeShim = path.join(nodeBinDir, process.platform === 'win32' ? 'node.exe' : 'node');
+    try {
+      fs.symlinkSync(process.execPath, nodeShim);
+    } catch {
+      fs.copyFileSync(process.execPath, nodeShim);
+      if (process.platform !== 'win32') fs.chmodSync(nodeShim, 0o755);
+    }
     env = {
       XDG_DATA_HOME: path.join(tempDir, 'data'),
       XDG_CONFIG_HOME: path.join(tempDir, 'config'),
@@ -42,7 +53,7 @@ describe('openspec workset (7.1)', () => {
       // Fully controlled PATH: node (for the fake-tool shims) plus
       // whatever fakes each test prepends. Real editors/agents on the
       // host machine must never be reachable from these tests.
-      PATH: path.dirname(process.execPath),
+      PATH: nodeBinDir,
     };
     globalDataDir = getGlobalDataDir({ env });
 
@@ -867,7 +878,16 @@ describe('interactive compose cancellation (in-process)', () => {
     // Deterministic tool availability for the wizard's [3/3] step:
     // exactly one fake claude on PATH, regardless of the host machine.
     const fakeClaude = createFakeTool(tempDir, 'claude');
-    process.env.PATH = `${fakeClaude.binDir}${path.delimiter}${path.dirname(process.execPath)}`;
+    const nodeBinDir = path.join(tempDir, 'node-bin');
+    fs.mkdirSync(nodeBinDir, { recursive: true });
+    const nodeShim = path.join(nodeBinDir, process.platform === 'win32' ? 'node.exe' : 'node');
+    try {
+      fs.symlinkSync(process.execPath, nodeShim);
+    } catch {
+      fs.copyFileSync(process.execPath, nodeShim);
+      if (process.platform !== 'win32') fs.chmodSync(nodeShim, 0o755);
+    }
+    process.env.PATH = `${fakeClaude.binDir}${path.delimiter}${nodeBinDir}`;
 
     const descriptor = Object.getOwnPropertyDescriptor(process.stdin, 'isTTY');
     Object.defineProperty(process.stdin, 'isTTY', {

@@ -23,14 +23,14 @@ describe('global OpenSpec skills', () => {
     await fs.rm(homeDir, { recursive: true, force: true });
   });
 
-  it('maps all nine harnesses to deduplicated global skill roots', () => {
+  it('maps all ten harnesses to deduplicated global skill roots', () => {
     const targets = resolveGlobalSkillTargets(
-      ['codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'],
+      ['antigravity', 'codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'],
       { homeDir, configHome }
     );
 
     expect(targets).toEqual([
-      { directory: path.join(homeDir, '.agents', 'skills'), tools: ['codex', 'pi', 'cursor', 'warp', 'dsh'] },
+      { directory: path.join(homeDir, '.agents', 'skills'), tools: ['antigravity', 'codex', 'pi', 'cursor', 'warp', 'dsh'] },
       { directory: path.join(homeDir, '.claude', 'skills'), tools: ['claude'] },
       { directory: path.join(configHome, 'devin', 'skills'), tools: ['devin'] },
       { directory: path.join(configHome, 'opencode', 'skills'), tools: ['opencode'] },
@@ -90,7 +90,7 @@ describe('global OpenSpec skills', () => {
     const result = await installGlobalSkills({
       homeDir,
       configHome,
-      tools: ['codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'],
+      tools: ['antigravity', 'codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'],
       version: '1.15.0',
     });
 
