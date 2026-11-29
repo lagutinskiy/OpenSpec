@@ -5,12 +5,12 @@ import { CommandAdapterRegistry } from '../../src/core/command-generation/regist
 describe('fork harness selection', () => {
   it('offers only the supported harnesses', () => {
     expect(AI_TOOLS.map(tool => tool.value).sort()).toEqual([
-      'claude', 'codex', 'cursor', 'devin', 'dsh', 'grok', 'opencode', 'pi', 'warp',
+      'antigravity', 'claude', 'codex', 'cursor', 'devin', 'dsh', 'grok', 'opencode', 'pi', 'warp',
     ]);
   });
   it('generates commands only for retained command-capable tools', () => {
     expect(CommandAdapterRegistry.getAll().map(adapter => adapter.toolId).sort())
-      .toEqual(['claude', 'cursor', 'devin', 'opencode', 'pi']);
+      .toEqual(['antigravity', 'claude', 'cursor', 'devin', 'opencode', 'pi']);
     expect(CommandAdapterRegistry.get('gemini')).toBeUndefined();
     expect(resolveToolIdAlias('windsurf')).toBe('devin');
   });

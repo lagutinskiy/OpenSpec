@@ -1,0 +1,24 @@
+{
+  "outcome": "passed",
+  "summary": "Round 2: the change still passes. There are no new defects and no open decisions blocking implementation.\n\n**Round 1 notes now addressed in the artifacts:**\n- Task 2.1 now names README.md.\n- Design decision 1 now places `antigravity` alphabetically by display name, before Claude Code.\n\n**Rechecked against current code:**\n- **Review as main harness:** `selectReviewer` (src/core/review/service.ts:15) accepts any `AI_TOOLS` value. Non-Codex and non-Claude harnesses use the configured `review.reviewer` (src/commands/review.ts:43), so `--main-harness antigravity` works once the catalog entry exists. This matches the spec.\n- **IDE restart hint:** src/core/shared/ide-restart.ts:21 reads `requiresIdeRestart` from `AI_TOOLS`. Setting it to true in decision 1 meets the restart-hint requirement.\n- **Shared skills, migration and cleanup:** the round 1 code checks still hold:\n  - `resolveSharedSkillWriters` puts skills-native tools first, so Codex keeps `.agents/skills`.\n  - update.ts already lets Antigravity add `.agents/workflows` next to Codex-owned skills.\n  - The `.agent` migration and the legacy cleanup already exist.\n\n**Accepted note, not blocking:** the skills-only scenario says only that no new workflow files are created. The existing code (`shouldReconcileCommandFilesForTool`) also removes previously generated workflow files in that mode. The spec allows this; it just doesn't say it.",
+  "findings": [],
+  "version": 1,
+  "stage": "requirements",
+  "reviewer": "claude",
+  "request": {
+    "stage": "requirements",
+    "changeName": "add-antigravity-harness",
+    "planningRoot": "/home/vladimir/Repositories/OpenSpec",
+    "changeRoot": "/home/vladimir/Repositories/OpenSpec/openspec/changes/add-antigravity-harness",
+    "implementationRoot": "/home/vladimir/Repositories/OpenSpec",
+    "mainHarness": "cursor",
+    "reviewer": "claude",
+    "timeoutMs": 600000,
+    "maxRounds": 2,
+    "model": "opus",
+    "effort": "medium"
+  },
+  "snapshotHash": "e016e91eda11bd9ecf40b15a3532e347b3ec4e13536f69a4806bd89ba52a1251",
+  "createdAt": "2026-11-29T16:33:21.261Z",
+  "round": 2
+}

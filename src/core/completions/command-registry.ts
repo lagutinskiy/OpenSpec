@@ -15,7 +15,7 @@ export const COMMAND_REGISTRY: CommandDefinition[] = [
             name: 'tools',
             description: 'Harnesses: all or a comma-separated list of supported harness IDs',
             takesValue: true,
-            values: ['all', 'codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'],
+            values: ['all', 'antigravity', 'codex', 'claude', 'pi', 'cursor', 'devin', 'opencode', 'warp', 'dsh', 'grok'],
           },
           { name: 'json', description: 'Output machine-readable JSON' },
         ],

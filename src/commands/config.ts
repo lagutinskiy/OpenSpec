@@ -117,7 +117,14 @@ function spawnEditor(editor: string, filePath: string): ChildProcess {
     throw new Error('the value is blank');
   }
   const [program, ...args] = words;
-  return loadSpawn()(program, [...args, filePath], { stdio: 'inherit', shell: false });
+  // Pass an explicit env copy. After `process.env = …` reassignment (common in
+  // tests), Node can keep spawning children with a stale internal environ while
+  // the JS object already shows the new values; spreading forces the current view.
+  return loadSpawn()(program, [...args, filePath], {
+    stdio: 'inherit',
+    shell: false,
+    env: { ...process.env },
+  });
 }
 
 /** Runs the editor on `filePath` and resolves once it has closed or failed to start. */

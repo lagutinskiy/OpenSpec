@@ -190,6 +190,32 @@ describe('available-tools', () => {
       expect(getAvailableTools(testDir).map((tool) => tool.value)).not.toContain('dsh');
     });
 
+    it('should detect Antigravity from a legacy .agent directory', async () => {
+      await fs.mkdir(path.join(testDir, '.agent'), { recursive: true });
 
+      expect(getAvailableTools(testDir).map((tool) => tool.value)).toContain('antigravity');
+    });
+
+    it('should detect Antigravity from .agents/workflows', async () => {
+      await fs.mkdir(path.join(testDir, '.agents', 'workflows'), { recursive: true });
+
+      expect(getAvailableTools(testDir).map((tool) => tool.value)).toContain('antigravity');
+    });
+
+    it('should not treat a bare .agents directory as Antigravity', async () => {
+      await fs.mkdir(path.join(testDir, '.agents'), { recursive: true });
+
+      expect(getAvailableTools(testDir).map((tool) => tool.value)).not.toContain('antigravity');
+    });
+
+    it('should not treat Codex skills alone as Antigravity', async () => {
+      const skillDir = path.join(testDir, '.agents', 'skills', 'openspec-propose');
+      await fs.mkdir(skillDir, { recursive: true });
+      await fs.writeFile(path.join(skillDir, 'SKILL.md'), 'Next: $openspec-apply-change\n');
+
+      const toolValues = getAvailableTools(testDir).map((tool) => tool.value);
+      expect(toolValues).toContain('codex');
+      expect(toolValues).not.toContain('antigravity');
+    });
   });
 });

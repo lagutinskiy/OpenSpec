@@ -24,6 +24,11 @@ describe('resolveIdeRestartSurface', () => {
     expect(resolveIdeRestartSurface(['codex'], 'skills')).toBeNull();
   });
 
+  it('treats Antigravity as IDE-resident for commands delivery', () => {
+    expect(resolveIdeRestartSurface(['antigravity'], 'both')).toBe('commands');
+    expect(resolveIdeRestartSurface(['antigravity'], 'skills')).toBe('skills');
+  });
+
   it.each([
     ['commands', null],
     ['both', 'skills'],
@@ -58,5 +63,11 @@ describe('formatIdeRestart', () => {
 
   it('returns null when no restart is needed', () => {
     expect(formatIdeRestart(['claude'], 'both')).toBeNull();
+  });
+
+  it('emits the shared IDE restart line for Antigravity', () => {
+    expect(formatIdeRestart(['antigravity'], 'both')).toBe(
+      'Restart your IDE to refresh commands.'
+    );
   });
 });

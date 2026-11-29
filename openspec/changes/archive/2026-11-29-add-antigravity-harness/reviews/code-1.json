@@ -1,0 +1,50 @@
+{
+  "outcome": "changes_required",
+  "summary": "The implementation follows the design. The `AI_TOOLS` entry has the specified skillsDir, legacy root, detection paths and restart flag. The adapter writes `.agents/workflows/opsx-<id>.md` using `path.join` and a description frontmatter, and it is registered. The global skills map, completions, AGENTS.md, README and installation docs all list ten harnesses. Detection, registry and shared Codex+Antigravity init tests are present and pass. `--main-harness antigravity` works through the `AI_TOOLS` lookup in `selectReviewer`. The reviewer enum is unchanged. Migration and legacy cleanup reuse the existing entries.\n\nThe blocking gap is verification. Task 3.3 requires `npm run check`, but the evidence only shows build, lint and seven focused test files. Adding Antigravity changes which tools are detected in projects that contain `.agent` or `.agents/workflows`, and untested suites build exactly those layouts. Two spec scenarios (restart hint, review main harness) also have no direct tests. Every task checkbox in `tasks.md` is still unchecked.",
+  "findings": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "message": "The full test suite required by task 3.3 (`npm run check`) has not been run. Turning on Antigravity detection for `.agent` and `.agents/workflows` changes tool detection and migration planning in suites that were not in the verification run.",
+      "evidence": "The verification evidence covers only build, lint and 7 focused vitest files. `test/core/update-dry-run.property.test.ts:192-200` creates `.agent/skills` and `.agent/workflows/openspec-propose.md`, and its TOOLS list (line 27) does not include antigravity. Those layouts now count as Antigravity detection (`src/core/config.ts:44`), so the dry-run plans for these cases can change. `test/core/update.test.ts`, `test/core/init.test.ts`, `test/core/migration.test.ts` and `test/vocabulary-sweep.test.ts` were not run either.",
+      "disposition": "open",
+      "reason": "Run `npm run check` (task 3.3) and attach the output. Update the property test's TOOLS list or its expectations if detection changes the outcome."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "message": "Two spec scenarios have no direct tests: the restart hint after Antigravity artifacts are written, and review accepting `--main-harness antigravity` with a configured reviewer.",
+      "evidence": "`src/core/shared/ide-restart.ts:55-63` prints a generic 'Restart your IDE to refresh commands.' line, triggered by the new `requiresIdeRestart: true`. No test asserts this for antigravity. `src/core/review/service.ts:14-19` accepts any `AI_TOOLS` value and needs a configured reviewer for non-codex/claude main harnesses. No antigravity case exists in `test/core/review/*`. The spec scenario 'Restart hint names Antigravity' also implies naming Antigravity, while the output only says 'your IDE'.",
+      "disposition": "open",
+      "reason": "Add small tests for `formatIdeRestart(['antigravity'], 'both')` and `selectReviewer('antigravity', 'grok')`. Either accept the generic restart wording or reword the scenario so it does not promise to name Antigravity."
+    },
+    {
+      "id": "F3",
+      "severity": "low",
+      "message": "Every checkbox in `tasks.md` is still unchecked even though the work is implemented, so the task list does not match the change state.",
+      "evidence": "In `planning/tasks.md`, tasks 1.1 through 3.3 are all '- [ ]', while the diff implements 1.1–3.2.",
+      "disposition": "open",
+      "reason": "Tick the completed tasks once verification (F1) is done."
+    }
+  ],
+  "version": 1,
+  "stage": "code",
+  "reviewer": "claude",
+  "request": {
+    "stage": "code",
+    "changeName": "add-antigravity-harness",
+    "planningRoot": "/home/vladimir/Repositories/OpenSpec",
+    "changeRoot": "/home/vladimir/Repositories/OpenSpec/openspec/changes/add-antigravity-harness",
+    "implementationRoot": "/home/vladimir/Repositories/OpenSpec",
+    "mainHarness": "cursor",
+    "reviewer": "claude",
+    "base": "a715b439ae60fb1dda9caf5d1dc2252019c283a7",
+    "timeoutMs": 600000,
+    "maxRounds": 3,
+    "model": "opus",
+    "effort": "medium"
+  },
+  "snapshotHash": "cc42513115f44a118c676c905a482770ada86ec355a6ca3c8e2a86a71a8de9eb",
+  "createdAt": "2026-11-29T16:47:36.144Z",
+  "round": 1
+}

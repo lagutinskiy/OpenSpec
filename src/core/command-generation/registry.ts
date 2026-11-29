@@ -6,6 +6,7 @@
  */
 
 import type { ToolCommandAdapter } from './types.js';
+import { antigravityAdapter } from './adapters/antigravity.js';
 import { claudeAdapter } from './adapters/claude.js';
 import { devinAdapter } from './adapters/devin.js';
 import { cursorAdapter } from './adapters/cursor.js';
@@ -20,6 +21,7 @@ export class CommandAdapterRegistry {
 
   // Static initializer - register built-in adapters
   static {
+    CommandAdapterRegistry.register(antigravityAdapter);
     CommandAdapterRegistry.register(claudeAdapter);
     CommandAdapterRegistry.register(devinAdapter);
     CommandAdapterRegistry.register(cursorAdapter);

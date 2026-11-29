@@ -24,7 +24,7 @@ const WORKFLOWS = [
   'propose', 'explore', 'new', 'continue', 'apply', 'ff',
   'sync', 'archive', 'bulk-archive', 'verify', 'onboard', 'update', 'review',
 ];
-const TOOLS = ['claude', 'cursor', 'codex', 'devin', 'opencode', 'pi', 'warp', 'dsh', 'grok'];
+const TOOLS = ['antigravity', 'claude', 'cursor', 'codex', 'devin', 'opencode', 'pi', 'warp', 'dsh', 'grok'];
 
 function rng(seed: number) {
   let state = seed >>> 0 || 1;

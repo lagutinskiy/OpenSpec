@@ -13,6 +13,7 @@ const OWNERSHIP_FILE = 'managed-skills.json';
 const OWNERSHIP_VERSION = 2;
 
 const GLOBAL_SKILL_DIRECTORY: Record<string, (homeDir: string, configHome: string) => string> = {
+  antigravity: (home) => path.join(home, '.agents', 'skills'),
   codex: (home) => path.join(home, '.agents', 'skills'),
   claude: (home) => path.join(home, '.claude', 'skills'),
   pi: (home) => path.join(home, '.agents', 'skills'),
